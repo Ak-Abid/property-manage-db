@@ -1,0 +1,50 @@
+Excited to share my latest project: **Aurex Living — Property Management CRM**.
+
+Aurex Living is a modern real estate CRM dashboard built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui. The platform is designed to help property agents manage listings, appointments, client communication, team performance, and notifications through a single, responsive interface.
+
+Key Features:
+
+• Interactive dashboard with KPI metrics, revenue analytics, property insights, and agent performance tracking
+
+• Property listings management with search, filtering, sorting, grid/list views, and statically generated property detail pages
+
+• Appointment scheduling with calendar views, status tracking, and upcoming appointment management
+
+• Messaging system with conversation management, typing indicators, online status, and mobile-friendly navigation
+
+• Notification center with category filters, read/unread tracking, and activity monitoring
+
+• Agent management featuring team leaderboards, sales statistics, and performance analytics
+
+Technical Highlights:
+
+• Next.js 16 App Router
+
+• React 19
+
+• TypeScript (Strict Mode)
+
+• Tailwind CSS v4
+
+• shadcn/ui & Radix UI
+
+• Recharts
+
+• Framer Motion
+
+• Dark Mode Support
+
+• Responsive Design
+
+• Accessibility-Focused Components
+
+• Loading Skeletons & Error Boundaries
+
+The project follows a scalable architecture using Server Components, reusable UI patterns, mock data generation, static page generation, and modern frontend best practices.
+
+Live Demo:
+property-manage-two[dot]vercel[dot]app/
+
+Feedback and suggestions are always welcome.
+
+#NextJS #ReactJS #TypeScript #FrontendDevelopment #WebDevelopment #CRM #RealEstate #TailwindCSS #ShadcnUI #UIUX #JavaScript #SoftwareDevelopment

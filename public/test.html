@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aurex Living</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          black:  '#111111',
+          white:  '#FFFFFF',
+          bg:     '#F2F2F2',
+          card:   '#FFFFFF',
+          accent: '#D4A96A',
+          muted:  '#8A8A8A',
+          border: '#E5E5E5',
+          tag:    '#F0F0F0',
+        }
+      },
+      fontFamily: { sans: ['Inter','sans-serif'] },
+    }
+  }
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E0E0E0;font-family:'Inter',sans-serif;min-height:100vh}
+.page{display:none}.page.active{display:block}
+.no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
+
+/* Nav */
+.nav-pill{border-radius:99px;padding:8px 20px;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s;border:none;outline:none}
+.nav-pill.active{background:#111;color:#fff}
+.nav-pill.inactive{background:transparent;color:#555}
+.nav-pill.inactive:hover{background:#E5E5E5}
+
+/* Sparklines */
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px}
+.spark span{width:4px;border-radius:2px;background:#D5D5D5;display:block}
+.spark span.hi{background:#111}
+
+/* Progress */
+.bar-blk{height:6px;background:#111;border-radius:99px}
+.bar-gld{height:6px;background:linear-gradient(90deg,#D4A96A 0%,#E8C98A 60%,#F0F0F0 100%);border-radius:99px}
+
+/* Cards */
+.prop-card{transition:transform .2s,box-shadow .2s;cursor:pointer}
+.prop-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.10)}
+
+/* Icon btn */
+.ibtn{width:34px;height:34px;border-radius:99px;display:flex;align-items:center;justify-content:justify-center;background:#fff;border:1px solid #E5E5E5;cursor:pointer;transition:background .15s;align-items:center;justify-content:center}
+.ibtn:hover{background:#F2F2F2}
+
+/* Table row hover */
+tr.trow:hover td{background:#FAFAFA}
+
+/* Chat bubble */
+.bubble-in{background:#F2F2F2;border-radius:0 16px 16px 16px}
+.bubble-out{background:#111;color:#fff;border-radius:16px 0 16px 16px}
+
+/* Notification dot */
+.notif-dot{width:8px;height:8px;border-radius:99px;background:#EF4444;position:absolute;top:2px;right:2px}
+
+/* Vertical bar chart */
+.vbar-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+
+/* Tooltip */
+.tooltip{position:absolute;background:#111;color:#fff;font-size:10px;font-weight:600;padding:4px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:50;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%)}
+.tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:4px solid transparent;border-top-color:#111}
+.has-tooltip:hover .tooltip{opacity:1}
+.has-tooltip{position:relative}
+
+/* Mini map styling */
+.map-pin{cursor:pointer;transition:transform .15s}
+.map-pin:hover{transform:scale(1.15)}
+
+/* Stat card hover */
+.stat-card{transition:box-shadow .2s,transform .2s}
+.stat-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08);transform:translateY(-1px)}
+
+/* Page fade */
+.page.active{animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Tag filter active */
+.tag-filter.active{background:#111;color:#fff}
+.tag-filter{cursor:pointer;transition:background .15s,color .15s}
+
+/* Progress ring */
+.prog-ring{transform:rotate(-90deg)}
+
+/* Agent row */
+.agent-row{transition:background .15s}
+.agent-row:hover{background:#F8F8F8}
+
+/* Calendar day */
+.cal-day{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:99px;font-size:12px;cursor:pointer;transition:background .15s;margin:0 auto;position:relative}
+.cal-day:hover:not(.cal-today){background:#F0F0F0}
+.cal-today{background:#111;color:#fff}
+.cal-apt-dot{width:4px;height:4px;border-radius:99px;background:#D4A96A;position:absolute;bottom:2px;left:50%;transform:translateX(-50%)}
+
+/* Message unread badge */
+.unread-badge{width:18px;height:18px;border-radius:99px;background:#111;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* Input focus */
+input:focus{outline:none}
+
+/* Listing grid card hover badge */
+.listing-badge-rent{background:#F2F2F2;color:#333}
+.listing-badge-sale{background:#111;color:#fff}
+
+/* Stagger animation for activity items */
+.activity-item{animation:slideIn .3s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.activity-item:nth-child(1){animation-delay:.05s}
+.activity-item:nth-child(2){animation-delay:.1s}
+.activity-item:nth-child(3){animation-delay:.15s}
+.activity-item:nth-child(4){animation-delay:.2s}
+.activity-item:nth-child(5){animation-delay:.25s}
+</style>
+</head>
+<body class="p-3 md:p-5">
+
+<div class="max-w-[1340px] mx-auto bg-[#F2F2F2] rounded-[2rem] overflow-hidden shadow-2xl min-h-[90vh]">
+
+  <!-- ══════════ NAVBAR ══════════ -->
+  <nav class="flex items-center justify-between px-5 py-4 bg-[#F2F2F2]">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-[#111] rounded-xl flex items-center justify-center flex-shrink-0">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 14L6.5 4L9 9.5L11.5 6L16 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="font-semibold text-[17px] text-[#111]">Aurex Living</span>
+    </div>
+
+    <div class="hidden md:flex items-center gap-1 bg-white rounded-full p-1 shadow-sm">
+      <button class="nav-pill active" onclick="showPage('dashboard',this)">Dashboard</button>
+      <button class="nav-pill inactive" onclick="showPage('listing',this)">Listing</button>
+      <button class="nav-pill inactive" onclick="showPage('appointments',this)">Appointments</button>
+      <button class="nav-pill inactive" onclick="showPage('messages',this)">Messages</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button class="ibtn relative" onclick="showPage('notifications',null)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="ibtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      </button>
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">RN</div>
+    </div>
+  </nav>
+
+  <!-- Mobile nav -->
+  <div class="flex md:hidden gap-1 px-4 pb-3 overflow-x-auto no-scroll">
+    <button class="nav-pill active whitespace-nowrap" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-pill inactive whitespace-nowrap" onclick="showPage('listing',this)">Listing</button>
+    <button class="nav-pill inactive whitespace-nowrap" onclick="showPage('appointments',this)">Appointments</button>
+    <button class="nav-pill inactive whitespace-nowrap" onclick="showPage('messages',this)">Messages</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: DASHBOARD
+  ══════════════════════════════════════════ -->
+  <div id="page-dashboard" class="page active px-4 pb-8 space-y-4">
+
+    <!-- ── Row 1: KPI + Hero ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="stat-card bg-white rounded-2xl p-5 flex flex-col justify-between min-h-[130px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-[#8A8A8A] font-medium">Apartments Sold</span>
+            <span class="text-[10px] font-semibold text-green-600 bg-green-50 rounded-full px-2 py-0.5">+12%</span>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1 mt-2">
+              <span class="text-[#8A8A8A] text-sm font-light">$</span>
+              <span class="text-[22px] font-bold text-[#111] tracking-tight">276,88</span>
+            </div>
+            <div class="mt-3 bar-blk" style="width:90%"></div>
+            <p class="text-[10px] text-[#8A8A8A] mt-1.5">vs $248k last month</p>
+          </div>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5 flex flex-col justify-between min-h-[130px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-[#8A8A8A] font-medium">Apartments Rented</span>
+            <span class="text-[10px] font-semibold text-amber-600 bg-amber-50 rounded-full px-2 py-0.5">+8%</span>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1 mt-2">
+              <span class="text-[#8A8A8A] text-sm font-light">$</span>
+              <span class="text-[22px] font-bold text-[#111] tracking-tight">346,59</span>
+            </div>
+            <div class="mt-3 bar-gld" style="width:65%"></div>
+            <p class="text-[10px] text-[#8A8A8A] mt-1.5">vs $320k last month</p>
+          </div>
+        </div>
+        <div class="stat-card bg-[#111] rounded-2xl p-5 flex flex-col justify-between min-h-[110px]">
+          <span class="text-xs text-white/60 font-medium">Active Listings</span>
+          <div>
+            <div class="text-[28px] font-bold text-white tracking-tight">124</div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="text-[10px] text-white/50">36 new this week</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card bg-[#D4A96A] rounded-2xl p-5 flex flex-col justify-between min-h-[110px]">
+          <span class="text-xs text-white/70 font-medium">Avg. Days on Market</span>
+          <div>
+            <div class="text-[28px] font-bold text-white tracking-tight">18<span class="text-base font-normal ml-0.5">d</span></div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <span class="text-[10px] text-white/70">↓ 3 days vs last mo.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Hero image -->
+      <div class="rounded-2xl overflow-hidden relative min-h-[240px]">
+        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=900&q=80" alt="Hero property" class="w-full h-full object-cover"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex flex-col justify-end p-5">
+          <span class="text-[10px] text-white/80 font-medium uppercase tracking-widest mb-1">Featured Property</span>
+          <h3 class="text-white font-bold text-lg leading-snug">Harbor View Manor</h3>
+          <p class="text-white/70 text-xs mt-0.5">1 Harbor Blvd, Staten Island · $4,800,000</p>
+          <div class="flex gap-2 mt-3">
+            <button onclick="showPage('detail',null)" class="bg-white text-[#111] text-xs font-semibold rounded-full px-4 py-1.5 hover:bg-[#F2F2F2] transition-colors">View Listing</button>
+            <button class="bg-white/20 backdrop-blur text-white text-xs font-semibold rounded-full px-4 py-1.5 hover:bg-white/30 transition-colors border border-white/30">Book Viewing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Row 2: Revenue + Chart + Property Objects ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Left: revenue + deals -->
+      <div class="flex flex-col gap-4">
+        <div class="stat-card bg-white rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-semibold text-[15px]">Total Revenue</span>
+            <button class="ibtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></button>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="flex items-baseline gap-1"><span class="text-[#8A8A8A] text-base font-light">$</span><span class="text-[22px] font-bold text-[#111] tracking-tight">873,42</span></div>
+              <span class="text-xs text-[#8A8A8A] mt-1 block">This month</span>
+            </div>
+            <div class="spark">
+              <span style="height:35%"></span><span style="height:50%"></span><span style="height:40%"></span>
+              <span style="height:70%" class="hi"></span><span style="height:55%"></span>
+              <span style="height:80%" class="hi"></span><span style="height:45%"></span>
+              <span style="height:90%" class="hi"></span><span style="height:60%"></span>
+              <span style="height:100%" class="hi"></span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card bg-white rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-semibold text-[15px]">Completed Deals</span>
+            <button class="ibtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></button>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="text-[22px] font-bold text-[#111] tracking-tight">1,269</div>
+              <span class="text-xs text-[#8A8A8A] mt-1 block">This Month</span>
+            </div>
+            <div class="spark">
+              <span style="height:30%"></span><span style="height:55%"></span><span style="height:45%"></span>
+              <span style="height:65%" class="hi"></span><span style="height:50%"></span>
+              <span style="height:75%" class="hi"></span><span style="height:40%"></span>
+              <span style="height:85%" class="hi"></span><span style="height:60%"></span>
+              <span style="height:100%" class="hi"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Bar Chart -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold text-[15px]">Revenue Analytics</span>
+          <div class="flex items-center gap-1 text-xs text-[#8A8A8A] border border-[#E5E5E5] rounded-full px-3 py-1 cursor-pointer hover:bg-[#F2F2F2]">2024<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
+        <div class="flex items-baseline gap-1 mb-1"><span class="text-[#8A8A8A] text-sm font-light">$</span><span class="text-[20px] font-bold text-[#111] tracking-tight">873,42</span></div>
+        <span class="text-xs text-[#8A8A8A] block mb-4">This month — <span class="text-green-600 font-medium">↑ 14.2%</span></span>
+        <div class="flex items-end gap-2 h-[100px]" id="mini-bars"></div>
+        <div class="flex justify-between mt-2" id="mini-labels"></div>
+        <div class="flex gap-3 mt-3 pt-3 border-t border-[#F0F0F0]">
+          <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-[#111] inline-block"></span><span class="text-[10px] text-[#8A8A8A]">Sales</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-[#D4A96A] inline-block"></span><span class="text-[10px] text-[#8A8A8A]">Rentals</span></div>
+        </div>
+      </div>
+
+      <!-- Property Objects -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <span class="font-semibold text-[15px]">Property Objects</span>
+          <button onclick="showPage('listing',null)" class="ibtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-white/90 rounded-full px-1.5 py-0.5 font-medium">• For Rent</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">4.8</span><span class="ml-auto text-[9px] font-bold">$5,864</span></div><p class="text-[8px] font-semibold leading-tight">Romance Living</p><p class="text-[7px] text-[#8A8A8A]">New York, NY</p></div>
+          </div>
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-white/90 rounded-full px-1.5 py-0.5 font-medium">• For Rent</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">4.8</span><span class="ml-auto text-[9px] font-bold">$5,864</span></div><p class="text-[8px] font-semibold leading-tight">Villa Azure</p><p class="text-[7px] text-[#8A8A8A]">New York, NY</p></div>
+          </div>
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-[#111]/80 text-white rounded-full px-1.5 py-0.5 font-medium">• For Sale</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">4.9</span><span class="ml-auto text-[9px] font-bold">$8,200</span></div><p class="text-[8px] font-semibold leading-tight">Sky Residency</p><p class="text-[7px] text-[#8A8A8A]">Brooklyn, NY</p></div>
+          </div>
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-white/90 rounded-full px-1.5 py-0.5 font-medium">• For Rent</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">4.6</span><span class="ml-auto text-[9px] font-bold">$3,200</span></div><p class="text-[8px] font-semibold leading-tight">Maple Studio</p><p class="text-[7px] text-[#8A8A8A]">Queens, NY</p></div>
+          </div>
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-[#111]/80 text-white rounded-full px-1.5 py-0.5 font-medium">• For Sale</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">5.0</span><span class="ml-auto text-[9px] font-bold">$4.8M</span></div><p class="text-[8px] font-semibold leading-tight">Harbor Manor</p><p class="text-[7px] text-[#8A8A8A]">Staten Island</p></div>
+          </div>
+          <div class="prop-card rounded-xl overflow-hidden bg-[#F2F2F2]" onclick="showPage('detail',null)">
+            <div class="relative h-[80px]"><img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=300&q=80" alt="" class="w-full h-full object-cover"/><span class="absolute bottom-1.5 left-1.5 text-[7px] bg-white/90 rounded-full px-1.5 py-0.5 font-medium">• For Rent</span></div>
+            <div class="p-1.5"><div class="flex items-center gap-1 mb-0.5"><span class="text-yellow-400 text-[9px]">★</span><span class="text-[8px] text-[#8A8A8A]">4.8</span><span class="ml-auto text-[9px] font-bold">$7,500</span></div><p class="text-[8px] font-semibold leading-tight">Riverside PH</p><p class="text-[7px] text-[#8A8A8A]">Hoboken, NJ</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Row 3: Full-width Analytics Chart ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white rounded-2xl p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+          <div>
+            <h3 class="font-semibold text-[15px] text-[#111]">Revenue Analytics</h3>
+            <p class="text-xs text-[#8A8A8A] mt-0.5">Monthly overview — 2024</p>
+          </div>
+          <div class="flex gap-2 items-center">
+            <div class="flex items-center gap-1.5 text-xs text-[#8A8A8A]"><span class="w-2.5 h-2.5 rounded-sm bg-[#111] inline-block"></span>Sales</div>
+            <div class="flex items-center gap-1.5 text-xs text-[#8A8A8A]"><span class="w-2.5 h-2.5 rounded-sm bg-[#D4A96A] inline-block"></span>Rentals</div>
+            <div class="flex items-center gap-1.5 text-xs text-[#8A8A8A]"><span class="w-2.5 h-2.5 rounded-sm bg-[#E8E8E8] inline-block"></span>Target</div>
+          </div>
+        </div>
+        <!-- Tall bar chart -->
+        <div class="flex items-end gap-2 h-[150px]" id="analytics-bars-main"></div>
+        <div class="flex mt-2" id="analytics-labels-main"></div>
+        <div class="flex gap-4 mt-4 pt-4 border-t border-[#F0F0F0]">
+          <div><p class="text-xs text-[#8A8A8A]">Peak Month</p><p class="text-sm font-bold text-[#111]">December</p></div>
+          <div><p class="text-xs text-[#8A8A8A]">Avg Monthly</p><p class="text-sm font-bold text-[#111]">$72,800</p></div>
+          <div><p class="text-xs text-[#8A8A8A]">YTD Total</p><p class="text-sm font-bold text-[#111]">$873,420</p></div>
+          <div class="ml-auto"><p class="text-xs text-[#8A8A8A]">Growth YoY</p><p class="text-sm font-bold text-green-600">+18.4%</p></div>
+        </div>
+      </div>
+
+      <!-- Property Mix Donut -->
+      <div class="bg-white rounded-2xl p-5">
+        <h3 class="font-semibold text-[15px] text-[#111] mb-1">Property Mix</h3>
+        <p class="text-xs text-[#8A8A8A] mb-4">By category — June 2024</p>
+        <div class="flex justify-center mb-4">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#F0F0F0" stroke-width="14"/>
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#111" stroke-width="14" stroke-dasharray="90 161" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#D4A96A" stroke-width="14" stroke-dasharray="60 191" stroke-dashoffset="-90" transform="rotate(-90 55 55)"/>
+            <circle cx="55" cy="55" r="40" fill="none" stroke="#D5D5D5" stroke-width="14" stroke-dasharray="101 150" stroke-dashoffset="-150" transform="rotate(-90 55 55)"/>
+            <text x="55" y="58" text-anchor="middle" font-size="14" font-weight="800" fill="#111" font-family="Inter,sans-serif">57%</text>
+            <text x="55" y="70" text-anchor="middle" font-size="8" fill="#8A8A8A" font-family="Inter,sans-serif">HOUSES</text>
+          </svg>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F8F8]">
+            <div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-sm bg-[#111] inline-block flex-shrink-0"></span><span class="text-xs font-medium text-[#555]">Houses</span></div>
+            <div class="flex items-center gap-2"><div class="w-20 h-1.5 bg-[#F0F0F0] rounded-full"><div class="h-full bg-[#111] rounded-full" style="width:57%"></div></div><span class="text-xs font-bold text-[#111] w-8 text-right">57%</span></div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F8F8]">
+            <div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-sm bg-[#D4A96A] inline-block flex-shrink-0"></span><span class="text-xs font-medium text-[#555]">Apartments</span></div>
+            <div class="flex items-center gap-2"><div class="w-20 h-1.5 bg-[#F0F0F0] rounded-full"><div class="h-full bg-[#D4A96A] rounded-full" style="width:38%"></div></div><span class="text-xs font-bold text-[#111] w-8 text-right">38%</span></div>
+          </div>
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F8F8]">
+            <div class="flex items-center gap-2.5"><span class="w-3 h-3 rounded-sm bg-[#D5D5D5] inline-block flex-shrink-0"></span><span class="text-xs font-medium text-[#555]">Studios</span></div>
+            <div class="flex items-center gap-2"><div class="w-20 h-1.5 bg-[#F0F0F0] rounded-full"><div class="h-full bg-[#D5D5D5] rounded-full" style="width:5%"></div></div><span class="text-xs font-bold text-[#111] w-8 text-right">5%</span></div>
+          </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-[#F0F0F0] grid grid-cols-2 gap-3">
+          <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+            <p class="text-lg font-bold text-[#111]">71</p>
+            <p class="text-[10px] text-[#8A8A8A]">Houses listed</p>
+          </div>
+          <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+            <p class="text-lg font-bold text-[#111]">47</p>
+            <p class="text-[10px] text-[#8A8A8A]">Apts listed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Row 4: Recent Activity + Top Agents + Notifications ── -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Recent Activity -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-[15px]">Recent Activity</h3>
+          <span class="text-xs text-[#8A8A8A] cursor-pointer hover:text-[#111] transition-colors">View all</span>
+        </div>
+        <div class="space-y-4">
+          <div class="activity-item flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[#111]">Deal closed — $987,000</p>
+              <p class="text-xs text-[#8A8A8A]">Romance Living Rooms · 2h ago</p>
+            </div>
+            <span class="text-[10px] font-semibold text-green-700 bg-green-50 rounded-full px-2 py-0.5 h-fit whitespace-nowrap">Closed</span>
+          </div>
+          <div class="activity-item flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[#111]">New client — Sarah K.</p>
+              <p class="text-xs text-[#8A8A8A]">Assigned to Riyad Noor · 4h ago</p>
+            </div>
+            <span class="text-[10px] font-semibold text-blue-700 bg-blue-50 rounded-full px-2 py-0.5 h-fit whitespace-nowrap">New</span>
+          </div>
+          <div class="activity-item flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[#111]">New listing added</p>
+              <p class="text-xs text-[#8A8A8A]">Sky Residency, Brooklyn · 6h ago</p>
+            </div>
+          </div>
+          <div class="activity-item flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[#111]">Appointment booked</p>
+              <p class="text-xs text-[#8A8A8A]">Mr. James · Tomorrow 10am</p>
+            </div>
+          </div>
+          <div class="activity-item flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-[#111]">Offer declined</p>
+              <p class="text-xs text-[#8A8A8A]">Villa Azure — below ask · 1d ago</p>
+            </div>
+            <span class="text-[10px] font-semibold text-red-600 bg-red-50 rounded-full px-2 py-0.5 h-fit whitespace-nowrap">Declined</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Agents Leaderboard -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-[15px]">Top Agents</h3>
+          <div class="flex items-center gap-1 text-xs text-[#8A8A8A] border border-[#E5E5E5] rounded-full px-3 py-1 cursor-pointer hover:bg-[#F2F2F2]">June<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
+        <!-- #1 highlight -->
+        <div class="bg-[#111] rounded-xl p-3 mb-3 flex items-center gap-3">
+          <span class="text-xs font-bold text-[#D4A96A]">🥇 #1</span>
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">RN</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-white truncate">Riyad Noor</p>
+            <p class="text-[10px] text-white/50">14 deals · $2.4M</p>
+          </div>
+          <div class="text-right"><span class="text-sm font-bold text-[#D4A96A]">98%</span><div class="w-16 h-1.5 bg-white/20 rounded-full mt-1"><div class="h-full bg-[#D4A96A] rounded-full" style="width:98%"></div></div></div>
+        </div>
+        <div class="space-y-2">
+          <div class="agent-row flex items-center gap-3 p-2 rounded-xl cursor-pointer">
+            <span class="text-xs font-bold text-[#8A8A8A] w-4">02</span>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-300 to-blue-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">MM</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-[#111] truncate">M. Mamun</p><p class="text-xs text-[#8A8A8A]">11 deals · $1.9M</p></div>
+            <div class="text-right"><span class="text-xs font-bold text-[#111]">84%</span><div class="w-16 h-1.5 bg-[#F0F0F0] rounded-full mt-1"><div class="h-full bg-[#D4A96A] rounded-full" style="width:84%"></div></div></div>
+          </div>
+          <div class="agent-row flex items-center gap-3 p-2 rounded-xl cursor-pointer">
+            <span class="text-xs font-bold text-[#8A8A8A] w-4">03</span>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-green-300 to-green-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">SK</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-[#111] truncate">Sara Khan</p><p class="text-xs text-[#8A8A8A]">9 deals · $1.5M</p></div>
+            <div class="text-right"><span class="text-xs font-bold text-[#111]">76%</span><div class="w-16 h-1.5 bg-[#F0F0F0] rounded-full mt-1"><div class="h-full bg-[#111] rounded-full" style="width:76%"></div></div></div>
+          </div>
+          <div class="agent-row flex items-center gap-3 p-2 rounded-xl cursor-pointer">
+            <span class="text-xs font-bold text-[#8A8A8A] w-4">04</span>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-purple-300 to-purple-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">JR</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-[#111] truncate">Jake Russo</p><p class="text-xs text-[#8A8A8A]">7 deals · $1.1M</p></div>
+            <div class="text-right"><span class="text-xs font-bold text-[#111]">61%</span><div class="w-16 h-1.5 bg-[#F0F0F0] rounded-full mt-1"><div class="h-full bg-[#D4A96A] rounded-full" style="width:61%"></div></div></div>
+          </div>
+          <div class="agent-row flex items-center gap-3 p-2 rounded-xl cursor-pointer">
+            <span class="text-xs font-bold text-[#8A8A8A] w-4">05</span>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-300 to-rose-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">LA</div>
+            <div class="flex-1 min-w-0"><p class="text-sm font-semibold text-[#111] truncate">Lena Ahmed</p><p class="text-xs text-[#8A8A8A]">5 deals · $0.8M</p></div>
+            <div class="text-right"><span class="text-xs font-bold text-[#111]">48%</span><div class="w-16 h-1.5 bg-[#F0F0F0] rounded-full mt-1"><div class="h-full bg-[#111] rounded-full" style="width:48%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Panel -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-[15px]">Notifications</h3>
+          <div class="flex items-center gap-2">
+            <span class="bg-[#111] text-white text-[10px] font-semibold rounded-full px-2 py-0.5">5 New</span>
+            <span class="text-xs text-[#8A8A8A] cursor-pointer hover:text-[#111] transition-colors" onclick="showPage('notifications',null)">View all</span>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex gap-3 p-2.5 rounded-xl bg-[#F2F2F2] border-l-2 border-[#111]">
+            <div class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div><p class="text-xs font-semibold text-[#111]">Lease signed for Unit 4B</p><p class="text-[10px] text-[#8A8A8A]">Tenant: Michael T. · Just now</p></div>
+          </div>
+          <div class="flex gap-3 p-2.5 rounded-xl bg-[#F2F2F2] border-l-2 border-[#D4A96A]">
+            <div class="w-8 h-8 rounded-full bg-[#D4A96A] flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div><p class="text-xs font-semibold text-[#111]">New offer received</p><p class="text-[10px] text-[#8A8A8A]">$1.2M on Riverside Villa · 10m ago</p></div>
+          </div>
+          <div class="flex gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div><p class="text-xs font-semibold text-[#111]">Message from James R.</p><p class="text-[10px] text-[#8A8A8A]">Available Thursday? · 1h ago</p></div>
+          </div>
+          <div class="flex gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div><p class="text-xs font-semibold text-[#111]">Inspection reminder</p><p class="text-[10px] text-[#8A8A8A]">Villa Azure — today 3PM · 2h ago</p></div>
+          </div>
+          <div class="flex gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div><p class="text-xs font-semibold text-[#111]">Document verified</p><p class="text-[10px] text-[#8A8A8A]">Title deed 32 W 32nd · 3h ago</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Row 5: Property Table + Map ── -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white rounded-2xl p-5">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <h3 class="font-semibold text-[15px] mr-2">All Properties</h3>
+          <button class="flex items-center gap-1.5 text-xs text-[#111] border border-[#E5E5E5] rounded-full px-3 py-1.5 hover:bg-[#F2F2F2]">District<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="flex items-center gap-1.5 text-xs text-[#111] border border-[#E5E5E5] rounded-full px-3 py-1.5 hover:bg-[#F2F2F2]">Type<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <button class="flex items-center gap-1.5 text-xs text-[#111] border border-[#E5E5E5] rounded-full px-3 py-1.5 hover:bg-[#F2F2F2]">Status<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="ml-auto flex items-center gap-1.5 text-xs text-[#8A8A8A] border border-[#E5E5E5] rounded-full px-3 py-1.5 bg-[#F2F2F2]"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Search</div>
+        </div>
+        <div class="overflow-x-auto no-scroll">
+          <table class="w-full min-w-[580px]">
+            <thead><tr class="border-b border-[#E5E5E5]">
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Property</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Type</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Agent</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Price</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Views</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 pr-4 text-left">Status</th>
+              <th class="text-[11px] text-[#8A8A8A] font-medium pb-3 text-left"></th>
+            </tr></thead>
+            <tbody class="divide-y divide-[#F0F0F0]">
+              <tr class="trow cursor-pointer" onclick="showPage('detail',null)">
+                <td class="py-3 pr-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=80&q=70" alt="" class="w-full h-full object-cover"/></div><div><p class="text-sm font-semibold text-[#111]">Romance Living Rooms</p><p class="text-xs text-[#8A8A8A]">32 W 32nd St, NY</p></div></div></td>
+                <td class="py-3 pr-4 text-sm text-[#555]">House</td>
+                <td class="py-3 pr-4"><div class="flex items-center gap-1.5"><div class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-[9px] font-bold">RN</div><span class="text-sm text-[#555]">Riyad Noor</span></div></td>
+                <td class="py-3 pr-4 text-sm font-semibold text-[#111]">$987,000</td>
+                <td class="py-3 pr-4 text-sm text-[#555]">1,251</td>
+                <td class="py-3 pr-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-full px-2.5 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>Active</span></td>
+                <td class="py-3"><button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></td>
+              </tr>
+              <tr class="trow cursor-pointer" onclick="showPage('detail',null)">
+                <td class="py-3 pr-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=80&q=70" alt="" class="w-full h-full object-cover"/></div><div><p class="text-sm font-semibold text-[#111]">Villa Azure Estate</p><p class="text-xs text-[#8A8A8A]">14 Park Ave, Manhattan</p></div></div></td>
+                <td class="py-3 pr-4 text-sm text-[#555]">Apartment</td>
+                <td class="py-3 pr-4"><div class="flex items-center gap-1.5"><div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-300 to-blue-600 flex items-center justify-center text-white text-[9px] font-bold">MM</div><span class="text-sm text-[#555]">M. Mamun</span></div></td>
+                <td class="py-3 pr-4 text-sm font-semibold text-[#111]">$1,200,000</td>
+                <td class="py-3 pr-4 text-sm text-[#555]">2,104</td>
+                <td class="py-3 pr-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-700 bg-orange-100 rounded-full px-2.5 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-orange-400 inline-block"></span>Pending</span></td>
+                <td class="py-3"><button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></td>
+              </tr>
+              <tr class="trow cursor-pointer" onclick="showPage('detail',null)">
+                <td class="py-3 pr-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=80&q=70" alt="" class="w-full h-full object-cover"/></div><div><p class="text-sm font-semibold text-[#111]">Sky Residency</p><p class="text-xs text-[#8A8A8A]">88 Ocean Dr, Brooklyn</p></div></div></td>
+                <td class="py-3 pr-4 text-sm text-[#555]">Villa</td>
+                <td class="py-3 pr-4"><div class="flex items-center gap-1.5"><div class="w-6 h-6 rounded-full bg-gradient-to-br from-green-300 to-green-600 flex items-center justify-center text-white text-[9px] font-bold">SK</div><span class="text-sm text-[#555]">Sara Khan</span></div></td>
+                <td class="py-3 pr-4 text-sm font-semibold text-[#111]">$2,400,000</td>
+                <td class="py-3 pr-4 text-sm text-[#555]">3,408</td>
+                <td class="py-3 pr-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 bg-blue-100 rounded-full px-2.5 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400 inline-block"></span>Review</span></td>
+                <td class="py-3"><button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></td>
+              </tr>
+              <tr class="trow cursor-pointer" onclick="showPage('detail',null)">
+                <td class="py-3 pr-4"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=80&q=70" alt="" class="w-full h-full object-cover"/></div><div><p class="text-sm font-semibold text-[#111]">Harbor View Manor</p><p class="text-xs text-[#8A8A8A]">1 Harbor Blvd, S.I.</p></div></div></td>
+                <td class="py-3 pr-4 text-sm text-[#555]">House</td>
+                <td class="py-3 pr-4"><div class="flex items-center gap-1.5"><div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-300 to-purple-600 flex items-center justify-center text-white text-[9px] font-bold">JR</div><span class="text-sm text-[#555]">Jake Russo</span></div></td>
+                <td class="py-3 pr-4 text-sm font-semibold text-[#111]">$4,800,000</td>
+                <td class="py-3 pr-4 text-sm text-[#555]">987</td>
+                <td class="py-3 pr-4"><span class="inline-flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-100 rounded-full px-2.5 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>Active</span></td>
+                <td class="py-3"><button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="bg-white rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-semibold text-[15px]">Map View</span>
+          <button class="ibtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+        </div>
+        <div class="rounded-xl overflow-hidden relative" style="height:230px;background:linear-gradient(145deg,#e2ecd8 0%,#d4e0c8 50%,#c8d8ba 100%)">
+          <!-- Grid lines -->
+          <svg class="absolute inset-0 w-full h-full opacity-15" viewBox="0 0 300 230" preserveAspectRatio="none">
+            <line x1="60" y1="0" x2="60" y2="230" stroke="#557" stroke-width="0.5"/>
+            <line x1="120" y1="0" x2="120" y2="230" stroke="#557" stroke-width="0.5"/>
+            <line x1="180" y1="0" x2="180" y2="230" stroke="#557" stroke-width="0.5"/>
+            <line x1="240" y1="0" x2="240" y2="230" stroke="#557" stroke-width="0.5"/>
+            <line x1="0" y1="57" x2="300" y2="57" stroke="#557" stroke-width="0.5"/>
+            <line x1="0" y1="115" x2="300" y2="115" stroke="#557" stroke-width="0.5"/>
+            <line x1="0" y1="172" x2="300" y2="172" stroke="#557" stroke-width="0.5"/>
+            <!-- Roads -->
+            <path d="M0 80 Q90 75 160 90 T300 85" stroke="#B8C8A8" stroke-width="3" fill="none"/>
+            <path d="M100 0 Q105 80 108 150 T112 230" stroke="#B8C8A8" stroke-width="3" fill="none"/>
+            <path d="M0 148 Q110 142 220 150 T300 146" stroke="#B8C8A8" stroke-width="2.5" fill="none"/>
+            <path d="M190 0 Q188 60 192 120 T194 230" stroke="#B8C8A8" stroke-width="2" fill="none"/>
+          </svg>
+          <!-- Price labels -->
+          <div class="absolute top-3 left-4 bg-white/95 rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm border border-white/50">$1.2M–2.4M</div>
+          <div class="absolute bottom-10 left-6 bg-white/95 rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm border border-white/50">$3.8M–5M</div>
+          <!-- Pin clusters -->
+          <div class="absolute top-10 right-8 w-9 h-9 rounded-full bg-[#111] flex items-center justify-center text-white text-[11px] font-bold shadow-lg cursor-pointer hover:scale-110 transition-transform">24</div>
+          <div class="absolute bottom-8 right-10 w-10 h-10 rounded-full bg-[#D4A96A] flex items-center justify-center text-white text-[11px] font-bold shadow-lg cursor-pointer hover:scale-110 transition-transform">32</div>
+          <div class="absolute top-[55%] left-[35%] w-7 h-7 rounded-full bg-[#555] flex items-center justify-center text-white text-[9px] font-bold shadow cursor-pointer hover:scale-110 transition-transform">8</div>
+          <!-- Current location dot -->
+          <div class="absolute top-[38%] left-[50%] w-3 h-3 rounded-full bg-blue-500 border-2 border-white shadow-md">
+            <div class="absolute inset-0 rounded-full bg-blue-400 animate-ping opacity-75"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 mt-3">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#111] inline-block"></span><span class="text-[10px] text-[#8A8A8A]">For Sale</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#D4A96A] inline-block"></span><span class="text-[10px] text-[#8A8A8A]">For Rent</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#555] inline-block"></span><span class="text-[10px] text-[#8A8A8A]">Mixed</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: LISTING
+  ══════════════════════════════════════════ -->
+  <div id="page-listing" class="page px-4 pb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-[#111]">All Listings</h2>
+        <p class="text-sm text-[#8A8A8A] mt-0.5">124 properties found</p>
+      </div>
+      <div class="flex gap-2">
+        <div class="flex items-center gap-2 text-sm text-[#8A8A8A] border border-[#E5E5E5] rounded-full px-4 py-2 bg-white cursor-text">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Search properties…
+        </div>
+        <button class="bg-[#111] text-white text-sm font-medium rounded-full px-4 py-2 hover:bg-[#333] transition-colors whitespace-nowrap">+ Add Listing</button>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex gap-2 overflow-x-auto no-scroll mb-5 pb-1">
+      <button class="nav-pill active whitespace-nowrap text-sm px-4 py-2">All</button>
+      <button class="nav-pill inactive whitespace-nowrap text-sm px-4 py-2">For Sale</button>
+      <button class="nav-pill inactive whitespace-nowrap text-sm px-4 py-2">For Rent</button>
+      <button class="nav-pill inactive whitespace-nowrap text-sm px-4 py-2">Houses</button>
+      <button class="nav-pill inactive whitespace-nowrap text-sm px-4 py-2">Apartments</button>
+      <button class="nav-pill inactive whitespace-nowrap text-sm px-4 py-2">Villas</button>
+    </div>
+
+    <!-- Sort + view toggle -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2 text-xs text-[#8A8A8A]">
+        <span>Sort by:</span>
+        <button class="border border-[#E5E5E5] rounded-full px-3 py-1 flex items-center gap-1 bg-white hover:bg-[#F2F2F2]">Newest<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5" class="ml-1"><polyline points="6 9 12 15 18 9"/></svg></button>
+      </div>
+      <div class="flex items-center gap-1 bg-[#E5E5E5] rounded-full p-1">
+        <button class="w-7 h-7 rounded-full bg-white flex items-center justify-center shadow-sm"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+        <button class="w-7 h-7 rounded-full flex items-center justify-center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-white/95 rounded-full px-2.5 py-1 font-medium">• For Rent</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center hover:bg-white transition-colors">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/40 to-transparent h-16"></div>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">4.8 (24)</span></div>
+            <span class="text-sm font-bold text-[#111]">$5,864<span class="text-xs font-normal text-[#8A8A8A]">/mo</span></span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Romance Living Rooms</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">32 W 32nd St, New York, NY</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">1,200 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">3 Beds</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">3 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-[#111]/90 text-white rounded-full px-2.5 py-1 font-medium">• For Sale</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">4.9 (18)</span></div>
+            <span class="text-sm font-bold text-[#111]">$1,200,000</span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Villa Azure Estate</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">14 Park Ave, Manhattan, NY</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">2,800 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">5 Beds</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">4 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-[#111]/90 text-white rounded-full px-2.5 py-1 font-medium">• For Sale</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">4.7 (31)</span></div>
+            <span class="text-sm font-bold text-[#111]">$2,400,000</span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Sky Residency</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">88 Ocean Dr, Brooklyn, NY</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">3,600 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">6 Beds</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">5 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-white/95 rounded-full px-2.5 py-1 font-medium">• For Rent</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">4.6 (9)</span></div>
+            <span class="text-sm font-bold text-[#111]">$3,200<span class="text-xs font-normal text-[#8A8A8A]">/mo</span></span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Maple Studio Loft</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">7 Maple St, Queens, NY</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">650 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">1 Bed</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">1 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-[#111]/90 text-white rounded-full px-2.5 py-1 font-medium">• For Sale</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">5.0 (4)</span></div>
+            <span class="text-sm font-bold text-[#111]">$4,800,000</span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Harbor View Manor</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">1 Harbor Blvd, Staten Island</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">5,200 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">7 Beds</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">6 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-card bg-white rounded-2xl overflow-hidden group" onclick="showPage('detail',null)">
+        <div class="relative h-[180px]">
+          <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=500&q=80" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+          <span class="absolute top-3 left-3 text-[10px] bg-white/95 rounded-full px-2.5 py-1 font-medium">• For Rent</span>
+          <button class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/95 flex items-center justify-center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-xs text-[#8A8A8A]">4.8 (15)</span></div>
+            <span class="text-sm font-bold text-[#111]">$7,500<span class="text-xs font-normal text-[#8A8A8A]">/mo</span></span>
+          </div>
+          <h4 class="font-semibold text-[#111] mb-1">Riverside Penthouse</h4>
+          <p class="text-xs text-[#8A8A8A] mb-3">99 River St, Hoboken, NJ</p>
+          <div class="flex gap-2">
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">2,100 sq.ft</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">4 Beds</span>
+            <span class="text-[10px] bg-[#F0F0F0] rounded-lg px-2 py-1 text-[#555]">3 Bath</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Placeholder "Load more" card -->
+      <div class="bg-white rounded-2xl flex items-center justify-center h-[270px] border-2 border-dashed border-[#E5E5E5] cursor-pointer hover:border-[#D4A96A] transition-colors group">
+        <div class="text-center">
+          <div class="w-10 h-10 rounded-full bg-[#F2F2F2] flex items-center justify-center mx-auto mb-2 group-hover:bg-[#F0EAE0] transition-colors">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+          <p class="text-xs font-semibold text-[#555]">Load more</p>
+          <p class="text-[10px] text-[#8A8A8A] mt-0.5">118 remaining</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: APPOINTMENTS
+  ══════════════════════════════════════════ -->
+  <div id="page-appointments" class="page px-4 pb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-[#111]">Appointments</h2>
+        <p class="text-sm text-[#8A8A8A] mt-0.5">June 2026 · 4 upcoming</p>
+      </div>
+      <button class="bg-[#111] text-white text-sm font-medium rounded-full px-4 py-2 hover:bg-[#333] transition-colors w-fit">+ New Appointment</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Calendar -->
+      <div class="bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <span class="font-semibold text-[15px]">June 2026</span>
+          <button class="ibtn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+        <div class="grid grid-cols-7 text-center mb-2">
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Su</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Mo</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Tu</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">We</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Th</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Fr</span>
+          <span class="text-[10px] text-[#8A8A8A] font-medium py-1">Sa</span>
+        </div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-y-1"></div>
+        <!-- Quick stats -->
+        <div class="mt-4 pt-4 border-t border-[#F0F0F0] grid grid-cols-3 gap-2">
+          <div class="text-center"><p class="text-base font-bold text-[#111]">4</p><p class="text-[9px] text-[#8A8A8A]">Upcoming</p></div>
+          <div class="text-center"><p class="text-base font-bold text-[#D4A96A]">1</p><p class="text-[9px] text-[#8A8A8A]">Pending</p></div>
+          <div class="text-center"><p class="text-base font-bold text-green-600">12</p><p class="text-[9px] text-[#8A8A8A]">This month</p></div>
+        </div>
+      </div>
+
+      <!-- Appointment list -->
+      <div class="lg:col-span-2 bg-white rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-[15px]">Upcoming Appointments</h3>
+          <div class="flex gap-1">
+            <button class="text-[10px] font-medium bg-[#111] text-white rounded-full px-3 py-1">All</button>
+            <button class="text-[10px] font-medium text-[#8A8A8A] hover:bg-[#F2F2F2] rounded-full px-3 py-1">Confirmed</button>
+            <button class="text-[10px] font-medium text-[#8A8A8A] hover:bg-[#F2F2F2] rounded-full px-3 py-1">Pending</button>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-start gap-4 p-4 rounded-xl bg-[#F2F2F2] border-l-4 border-[#111] hover:shadow-sm transition-shadow">
+            <div class="text-center flex-shrink-0 w-12">
+              <p class="text-xl font-bold text-[#111]">10</p>
+              <p class="text-[10px] text-[#8A8A8A]">Jun</p>
+              <p class="text-[9px] text-[#8A8A8A] mt-0.5">Tue</p>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm text-[#111]">Property Viewing — Romance Living Rooms</p>
+              <p class="text-xs text-[#8A8A8A] mt-0.5">10:00 AM · 32 W 32nd St, New York</p>
+              <div class="flex items-center gap-2 mt-2">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-[9px] font-bold">RN</div>
+                <span class="text-xs text-[#555]">Riyad Noor · Client: James R.</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="text-[10px] font-medium text-green-700 bg-green-100 rounded-full px-2.5 py-1 whitespace-nowrap">Confirmed</span>
+              <button class="text-[10px] text-[#8A8A8A] hover:text-[#111]">Reschedule</button>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-4 rounded-xl bg-[#F2F2F2] border-l-4 border-[#D4A96A] hover:shadow-sm transition-shadow">
+            <div class="text-center flex-shrink-0 w-12">
+              <p class="text-xl font-bold text-[#111]">12</p>
+              <p class="text-[10px] text-[#8A8A8A]">Jun</p>
+              <p class="text-[9px] text-[#8A8A8A] mt-0.5">Thu</p>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm text-[#111]">Contract Signing — Villa Azure</p>
+              <p class="text-xs text-[#8A8A8A] mt-0.5">2:00 PM · Office — Floor 5</p>
+              <div class="flex items-center gap-2 mt-2">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-300 to-blue-600 flex items-center justify-center text-white text-[9px] font-bold">MM</div>
+                <span class="text-xs text-[#555]">M. Mamun · Client: Sara T.</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="text-[10px] font-medium text-orange-700 bg-orange-100 rounded-full px-2.5 py-1 whitespace-nowrap">Pending</span>
+              <button class="text-[10px] text-[#8A8A8A] hover:text-[#111]">Confirm</button>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-4 p-4 rounded-xl hover:bg-[#F2F2F2] transition-colors">
+            <div class="text-center flex-shrink-0 w-12">
+              <p class="text-xl font-bold text-[#111]">14</p>
+              <p class="text-[10px] text-[#8A8A8A]">Jun</p>
+              <p class="text-[9px] text-[#8A8A8A] mt-0.5">Sat</p>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm text-[#111]">Inspection — Sky Residency</p>
+              <p class="text-xs text-[#8A8A8A] mt-0.5">11:30 AM · 88 Ocean Dr, Brooklyn</p>
+              <div class="flex items-center gap-2 mt-2">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-green-300 to-green-600 flex items-center justify-center text-white text-[9px] font-bold">SK</div>
+                <span class="text-xs text-[#555]">Sara Khan · Client: David M.</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-medium text-blue-700 bg-blue-100 rounded-full px-2.5 py-1 whitespace-nowrap h-fit">Scheduled</span>
+          </div>
+
+          <div class="flex items-start gap-4 p-4 rounded-xl hover:bg-[#F2F2F2] transition-colors">
+            <div class="text-center flex-shrink-0 w-12">
+              <p class="text-xl font-bold text-[#111]">18</p>
+              <p class="text-[10px] text-[#8A8A8A]">Jun</p>
+              <p class="text-[9px] text-[#8A8A8A] mt-0.5">Wed</p>
+            </div>
+            <div class="flex-1">
+              <p class="font-semibold text-sm text-[#111]">Open House — Harbor View Manor</p>
+              <p class="text-xs text-[#8A8A8A] mt-0.5">1:00 PM – 5:00 PM · 1 Harbor Blvd</p>
+              <div class="flex items-center gap-2 mt-2">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-purple-300 to-purple-600 flex items-center justify-center text-white text-[9px] font-bold">JR</div>
+                <span class="text-xs text-[#555]">Jake Russo · Open event</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-medium text-purple-700 bg-purple-100 rounded-full px-2.5 py-1 whitespace-nowrap h-fit">Open House</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: MESSAGES
+  ══════════════════════════════════════════ -->
+  <div id="page-messages" class="page px-4 pb-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" style="height:620px">
+      <!-- Conversation list -->
+      <div class="bg-white rounded-2xl p-4 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-[15px]">Messages</h3>
+          <button class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        </div>
+        <div class="flex items-center gap-2 bg-[#F2F2F2] rounded-full px-3 py-2 mb-4">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="bg-transparent text-xs text-[#555] outline-none w-full" placeholder="Search messages…"/>
+        </div>
+        <!-- Filter tabs -->
+        <div class="flex gap-1 mb-3">
+          <button class="flex-1 text-[10px] font-medium bg-[#111] text-white rounded-full py-1.5">All</button>
+          <button class="flex-1 text-[10px] font-medium text-[#8A8A8A] hover:bg-[#F2F2F2] rounded-full py-1.5">Unread</button>
+          <button class="flex-1 text-[10px] font-medium text-[#8A8A8A] hover:bg-[#F2F2F2] rounded-full py-1.5">Clients</button>
+        </div>
+        <div class="space-y-1 overflow-y-auto no-scroll flex-1">
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#F2F2F2] cursor-pointer">
+            <div class="relative flex-shrink-0">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-xs font-bold">JR</div>
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-white"></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-baseline"><p class="text-sm font-semibold text-[#111]">James R.</p><span class="text-[10px] text-[#8A8A8A]">2m</span></div>
+              <p class="text-xs text-[#8A8A8A] truncate">Are you available Thursday?</p>
+            </div>
+            <div class="unread-badge">2</div>
+          </div>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="relative flex-shrink-0"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-300 to-blue-600 flex items-center justify-center text-white text-xs font-bold">ST</div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#D5D5D5] border-2 border-white"></span></div>
+            <div class="flex-1 min-w-0"><div class="flex justify-between items-baseline"><p class="text-sm font-semibold text-[#111]">Sara T.</p><span class="text-[10px] text-[#8A8A8A]">1h</span></div><p class="text-xs text-[#8A8A8A] truncate">Documents sent, please review.</p></div>
+            <div class="unread-badge">1</div>
+          </div>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="relative flex-shrink-0"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-300 to-green-600 flex items-center justify-center text-white text-xs font-bold">DM</div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-white"></span></div>
+            <div class="flex-1 min-w-0"><div class="flex justify-between items-baseline"><p class="text-sm font-semibold text-[#111]">David M.</p><span class="text-[10px] text-[#8A8A8A]">3h</span></div><p class="text-xs text-[#8A8A8A] truncate">I love the Sky Residency listing!</p></div>
+          </div>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-300 to-rose-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">AL</div>
+            <div class="flex-1 min-w-0"><div class="flex justify-between items-baseline"><p class="text-sm font-semibold text-[#111]">Alice L.</p><span class="text-[10px] text-[#8A8A8A]">1d</span></div><p class="text-xs text-[#8A8A8A] truncate">Can we reschedule the viewing?</p></div>
+          </div>
+          <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F2F2F2] transition-colors cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-300 to-purple-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">MT</div>
+            <div class="flex-1 min-w-0"><div class="flex justify-between items-baseline"><p class="text-sm font-semibold text-[#111]">Michael T.</p><span class="text-[10px] text-[#8A8A8A]">2d</span></div><p class="text-xs text-[#8A8A8A] truncate">Lease looks great, signing today.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat window -->
+      <div class="md:col-span-2 bg-white rounded-2xl flex flex-col overflow-hidden">
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 border-b border-[#E5E5E5]">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-sm font-bold">JR</div>
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-white"></span>
+            </div>
+            <div>
+              <p class="font-semibold text-sm text-[#111]">James R.</p>
+              <p class="text-[10px] text-green-500 font-medium">Online · Client since 2024</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button class="ibtn" title="Linked property"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            <button class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+            <button class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Linked property banner -->
+        <div class="mx-4 mt-3 mb-1 bg-[#F8F5EF] border border-[#E8D9C0] rounded-xl px-3 py-2 flex items-center gap-2">
+          <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=60&q=70" alt="" class="w-8 h-8 rounded-lg object-cover flex-shrink-0"/>
+          <div class="flex-1 min-w-0">
+            <p class="text-[10px] text-[#8A8A8A]">Linked property</p>
+            <p class="text-xs font-semibold text-[#111] truncate">Romance Living Rooms · $5,864/mo</p>
+          </div>
+          <button onclick="showPage('detail',null)" class="text-[10px] text-[#D4A96A] font-semibold whitespace-nowrap">View →</button>
+        </div>
+
+        <!-- Messages -->
+        <div class="flex-1 overflow-y-auto no-scroll px-4 py-3 space-y-4">
+          <div class="flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">JR</div>
+            <div><div class="bubble-in p-3 max-w-[80%] inline-block"><p class="text-sm text-[#111]">Hi! I'm interested in the Romance Living Rooms property. Can you share more details?</p></div><p class="text-[10px] text-[#8A8A8A] mt-1 ml-1">10:15 AM</p></div>
+          </div>
+          <div class="flex gap-3 flex-row-reverse">
+            <div class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">RN</div>
+            <div class="flex flex-col items-end"><div class="bubble-out p-3 max-w-[80%] inline-block"><p class="text-sm">Of course! It's a beautiful 3-bed, 3-bath at 32 W 32nd St. Available July 1st at $5,864/mo.</p></div><p class="text-[10px] text-[#8A8A8A] mt-1 mr-1">10:18 AM · ✓✓</p></div>
+          </div>
+          <div class="flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">JR</div>
+            <div><div class="bubble-in p-3 max-w-[80%] inline-block"><p class="text-sm text-[#111]">That sounds great! Are you available Thursday for a viewing?</p></div><p class="text-[10px] text-[#8A8A8A] mt-1 ml-1">10:22 AM</p></div>
+          </div>
+          <div class="flex gap-3 flex-row-reverse">
+            <div class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">RN</div>
+            <div class="flex flex-col items-end"><div class="bubble-out p-3 max-w-[80%] inline-block"><p class="text-sm">Absolutely! I have a slot at 10AM Thursday. I'll book it for you now.</p></div><p class="text-[10px] text-[#8A8A8A] mt-1 mr-1">10:24 AM · ✓✓</p></div>
+          </div>
+          <!-- Appointment confirmation card -->
+          <div class="flex gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-1">JR</div>
+            <div>
+              <div class="bg-white border border-[#E5E5E5] rounded-2xl p-3 max-w-[280px] shadow-sm">
+                <div class="flex items-center gap-2 mb-2"><div class="w-6 h-6 rounded-full bg-[#111] flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><span class="text-xs font-semibold text-[#111]">Viewing Confirmed</span></div>
+                <p class="text-xs text-[#555]">Thursday, June 12 · 10:00 AM</p>
+                <p class="text-xs text-[#8A8A8A]">32 W 32nd St, New York</p>
+                <div class="flex gap-1.5 mt-2">
+                  <button class="flex-1 bg-[#111] text-white text-[10px] font-semibold rounded-full py-1.5">Add to calendar</button>
+                  <button class="flex-1 border border-[#E5E5E5] text-[10px] font-medium rounded-full py-1.5 text-[#555]">Reschedule</button>
+                </div>
+              </div>
+              <p class="text-[10px] text-[#8A8A8A] mt-1 ml-1">2m ago</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input -->
+        <div class="p-4 border-t border-[#E5E5E5]">
+          <div class="flex items-center gap-3 bg-[#F2F2F2] rounded-full px-4 py-2.5">
+            <button style="background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <input class="bg-transparent text-sm text-[#555] outline-none flex-1" placeholder="Type a message…"/>
+            <button class="w-8 h-8 rounded-full bg-[#111] flex items-center justify-center flex-shrink-0 hover:bg-[#333] transition-colors">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: PROPERTY DETAIL
+  ══════════════════════════════════════════ -->
+  <div id="page-detail" class="page px-4 pb-8">
+    <div class="flex items-center gap-3 mb-5">
+      <button onclick="showPage('listing',null)" class="ibtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="flex-1">
+        <h2 class="text-xl font-bold text-[#111]">Romance Living Rooms</h2>
+        <p class="text-sm text-[#8A8A8A]">32 W 32nd St, New York, NY 10001</p>
+      </div>
+      <div class="flex gap-2">
+        <button class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        <button class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Left: Images + Details -->
+      <div class="lg:col-span-2 space-y-4">
+        <!-- Hero image -->
+        <div class="bg-white rounded-2xl overflow-hidden">
+          <div class="relative h-[300px]">
+            <img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=900&q=80" alt="" class="w-full h-full object-cover"/>
+            <div class="absolute top-3 left-3 flex gap-2">
+              <span class="text-[10px] bg-[#111] text-white rounded-full px-2.5 py-1 font-medium">• For Rent</span>
+              <span class="text-[10px] bg-white/95 rounded-full px-2.5 py-1 font-medium">Featured</span>
+            </div>
+            <button class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-5 gap-2 p-3">
+            <div class="h-16 rounded-xl overflow-hidden cursor-pointer ring-2 ring-[#111]"><img src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=200&q=70" alt="" class="w-full h-full object-cover"/></div>
+            <div class="h-16 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-opacity"><img src="https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=200&q=70" alt="" class="w-full h-full object-cover"/></div>
+            <div class="h-16 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-opacity"><img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&q=70" alt="" class="w-full h-full object-cover"/></div>
+            <div class="h-16 rounded-xl overflow-hidden cursor-pointer opacity-70 hover:opacity-100 transition-opacity"><img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=200&q=70" alt="" class="w-full h-full object-cover"/></div>
+            <div class="h-16 rounded-xl overflow-hidden cursor-pointer relative opacity-70 hover:opacity-100 transition-opacity"><img src="https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=200&q=70" alt="" class="w-full h-full object-cover"/><div class="absolute inset-0 bg-black/55 flex items-center justify-center rounded-xl"><span class="text-white text-sm font-bold">+8</span></div></div>
+          </div>
+        </div>
+
+        <!-- Stats + Description -->
+        <div class="bg-white rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-semibold text-[15px]">Property Details</h3>
+            <div class="flex items-center gap-1"><span class="text-yellow-400">★</span><span class="text-sm font-semibold">4.8</span><span class="text-xs text-[#8A8A8A]">(24 reviews)</span></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+              <p class="text-xl font-bold text-[#111]">1,200</p>
+              <p class="text-[10px] text-[#8A8A8A] mt-0.5">sq.ft</p>
+            </div>
+            <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+              <p class="text-xl font-bold text-[#111]">3</p>
+              <p class="text-[10px] text-[#8A8A8A] mt-0.5">Bedrooms</p>
+            </div>
+            <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+              <p class="text-xl font-bold text-[#111]">3</p>
+              <p class="text-[10px] text-[#8A8A8A] mt-0.5">Bathrooms</p>
+            </div>
+            <div class="bg-[#F2F2F2] rounded-xl p-3 text-center">
+              <p class="text-xl font-bold text-[#111]">1</p>
+              <p class="text-[10px] text-[#8A8A8A] mt-0.5">Garage</p>
+            </div>
+          </div>
+          <h4 class="font-semibold text-sm mb-2">About this property</h4>
+          <p class="text-sm text-[#555] leading-relaxed mb-4">A beautifully appointed luxury apartment in the heart of Midtown Manhattan. Featuring floor-to-ceiling windows, premium appliances, hardwood floors throughout, and a private balcony with city views. Walking distance to all major transit.</p>
+          <h4 class="font-semibold text-sm mb-3">Amenities</h4>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🏊 Pool</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🏋️ Gym</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🔒 24/7 Security</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🅿️ Parking</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">📶 High-Speed Wi-Fi</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🐾 Pet Friendly</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">🌿 Rooftop Garden</span>
+            <span class="text-xs bg-[#F0F0F0] rounded-full px-3 py-1.5 text-[#555]">📦 Storage Unit</span>
+          </div>
+        </div>
+
+        <!-- Views chart -->
+        <div class="bg-white rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div><h4 class="font-semibold text-sm">Listing Performance</h4><p class="text-xs text-[#8A8A8A] mt-0.5">Views & inquiries over 30 days</p></div>
+            <span class="text-xs font-bold text-green-600 bg-green-50 rounded-full px-2.5 py-1">+34% views</span>
+          </div>
+          <div class="flex items-end gap-1 h-[60px]" id="perf-bars"></div>
+          <div class="flex justify-between mt-3 pt-3 border-t border-[#F0F0F0]">
+            <div><p class="text-xs text-[#8A8A8A]">Total views</p><p class="font-bold text-[#111]">1,251</p></div>
+            <div><p class="text-xs text-[#8A8A8A]">Inquiries</p><p class="font-bold text-[#111]">34</p></div>
+            <div><p class="text-xs text-[#8A8A8A]">Saves</p><p class="font-bold text-[#111]">89</p></div>
+            <div><p class="text-xs text-[#8A8A8A]">Days listed</p><p class="font-bold text-[#111]">18</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div class="space-y-4">
+        <!-- Price card -->
+        <div class="bg-white rounded-2xl p-5">
+          <div class="flex items-baseline gap-1 mb-1">
+            <span class="text-2xl font-bold text-[#111]">$5,864</span>
+            <span class="text-sm text-[#8A8A8A]">/month</span>
+          </div>
+          <p class="text-xs text-[#8A8A8A] mb-4">Available from <span class="font-medium text-[#111]">July 1, 2026</span></p>
+          <div class="flex gap-2 mb-3">
+            <div class="flex-1 bg-[#F2F2F2] rounded-xl p-2.5 text-center"><p class="text-xs font-bold text-[#111]">18</p><p class="text-[9px] text-[#8A8A8A]">days listed</p></div>
+            <div class="flex-1 bg-[#F2F2F2] rounded-xl p-2.5 text-center"><p class="text-xs font-bold text-[#111]">34</p><p class="text-[9px] text-[#8A8A8A]">inquiries</p></div>
+            <div class="flex-1 bg-[#F2F2F2] rounded-xl p-2.5 text-center"><p class="text-xs font-bold text-[#111]">4.8★</p><p class="text-[9px] text-[#8A8A8A]">rating</p></div>
+          </div>
+          <button onclick="showPage('appointments',null)" class="w-full bg-[#111] text-white text-sm font-semibold rounded-full py-3 hover:bg-[#333] transition-colors mb-2">Schedule a Viewing</button>
+          <button class="w-full bg-[#F2F2F2] text-[#111] text-sm font-semibold rounded-full py-3 hover:bg-[#E5E5E5] transition-colors">Make an Offer</button>
+        </div>
+
+        <!-- Agent card -->
+        <div class="bg-white rounded-2xl p-5">
+          <h4 class="font-semibold text-sm mb-3">Listed by</h4>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">RN</div>
+            <div>
+              <p class="font-semibold text-sm text-[#111]">Riyad Noor</p>
+              <p class="text-xs text-[#8A8A8A]">Senior Property Agent</p>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="text-yellow-400 text-[10px]">★★★★★</span>
+                <span class="text-[10px] text-[#8A8A8A]">98% satisfaction</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-3 text-center text-xs">
+            <div class="bg-[#F2F2F2] rounded-xl p-2"><p class="font-bold text-[#111]">14</p><p class="text-[9px] text-[#8A8A8A]">deals</p></div>
+            <div class="bg-[#F2F2F2] rounded-xl p-2"><p class="font-bold text-[#111]">$2.4M</p><p class="text-[9px] text-[#8A8A8A]">volume</p></div>
+            <div class="bg-[#F2F2F2] rounded-xl p-2"><p class="font-bold text-[#111]">5yr</p><p class="text-[9px] text-[#8A8A8A]">exp.</p></div>
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 flex items-center justify-center gap-1.5 border border-[#E5E5E5] text-xs font-medium rounded-full py-2 hover:bg-[#F2F2F2] transition-colors"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.62 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call</button>
+            <button class="flex-1 flex items-center justify-center gap-1.5 bg-[#111] text-white text-xs font-medium rounded-full py-2 hover:bg-[#333] transition-colors" onclick="showPage('messages',null)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>Message</button>
+          </div>
+        </div>
+
+        <!-- Similar -->
+        <div class="bg-white rounded-2xl p-5">
+          <h4 class="font-semibold text-sm mb-3">Similar Properties</h4>
+          <div class="space-y-3">
+            <div class="flex gap-3 cursor-pointer hover:opacity-80 transition-opacity">
+              <div class="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=100&q=70" alt="" class="w-full h-full object-cover"/></div>
+              <div><p class="text-sm font-semibold text-[#111]">Villa Azure</p><p class="text-xs text-[#8A8A8A]">Manhattan · $8,200/mo</p><div class="flex items-center gap-1 mt-0.5"><span class="text-yellow-400 text-[10px]">★</span><span class="text-[10px] text-[#8A8A8A]">4.9 · 3 bed</span></div></div>
+            </div>
+            <div class="flex gap-3 cursor-pointer hover:opacity-80 transition-opacity">
+              <div class="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=100&q=70" alt="" class="w-full h-full object-cover"/></div>
+              <div><p class="text-sm font-semibold text-[#111]">Sky Residency</p><p class="text-xs text-[#8A8A8A]">Brooklyn · $12,000/mo</p><div class="flex items-center gap-1 mt-0.5"><span class="text-yellow-400 text-[10px]">★</span><span class="text-[10px] text-[#8A8A8A]">4.7 · 6 bed</span></div></div>
+            </div>
+            <div class="flex gap-3 cursor-pointer hover:opacity-80 transition-opacity">
+              <div class="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0"><img src="https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=100&q=70" alt="" class="w-full h-full object-cover"/></div>
+              <div><p class="text-sm font-semibold text-[#111]">Maple Studio Loft</p><p class="text-xs text-[#8A8A8A]">Queens · $3,200/mo</p><div class="flex items-center gap-1 mt-0.5"><span class="text-yellow-400 text-[10px]">★</span><span class="text-[10px] text-[#8A8A8A]">4.6 · 1 bed</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE: NOTIFICATIONS
+  ══════════════════════════════════════════ -->
+  <div id="page-notifications" class="page px-4 pb-8">
+    <div class="flex items-center gap-3 mb-5">
+      <button onclick="showPage('dashboard',null)" class="ibtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="flex-1">
+        <h2 class="text-xl font-bold text-[#111]">Notifications</h2>
+        <p class="text-sm text-[#8A8A8A] mt-0.5">5 unread</p>
+      </div>
+      <button class="text-sm text-[#8A8A8A] hover:text-[#111] transition-colors font-medium">Mark all read</button>
+    </div>
+
+    <div class="max-w-2xl space-y-3">
+      <div class="bg-white rounded-2xl p-4 flex gap-4 border-l-4 border-[#111]">
+        <div class="w-10 h-10 rounded-full bg-[#111] flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">Lease signed for Unit 4B</p><p class="text-xs text-[#555] mt-0.5">Tenant Michael T. has signed the lease for Unit 4B at Romance Living Rooms.</p><p class="text-[10px] text-[#8A8A8A] mt-2">Just now · Leases</p></div>
+        <span class="w-2 h-2 rounded-full bg-[#111] flex-shrink-0 mt-1.5"></span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex gap-4 border-l-4 border-[#D4A96A]">
+        <div class="w-10 h-10 rounded-full bg-[#D4A96A] flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">New offer received — $1.2M</p><p class="text-xs text-[#555] mt-0.5">A buyer submitted an offer of $1,200,000 on Riverside Villa. Requires your review.</p><p class="text-[10px] text-[#8A8A8A] mt-2">10 minutes ago · Offers</p></div>
+        <span class="w-2 h-2 rounded-full bg-[#D4A96A] flex-shrink-0 mt-1.5"></span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex gap-4 border-l-4 border-blue-400">
+        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">Message from James R.</p><p class="text-xs text-[#555] mt-0.5">"Are you available Thursday for a viewing of Romance Living Rooms?"</p><p class="text-[10px] text-[#8A8A8A] mt-2">1 hour ago · Messages</p></div>
+        <span class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0 mt-1.5"></span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex gap-4 border-l-4 border-amber-400">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">Upcoming inspection reminder</p><p class="text-xs text-[#555] mt-0.5">Villa Azure inspection is scheduled for today at 3:00 PM. Don't forget to prepare the access keys.</p><p class="text-[10px] text-[#8A8A8A] mt-2">2 hours ago · Reminders</p></div>
+        <span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0 mt-1.5"></span>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex gap-4">
+        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">Document verified</p><p class="text-xs text-[#555] mt-0.5">The title deed for the property at 32 W 32nd St has been verified and approved by legal.</p><p class="text-[10px] text-[#8A8A8A] mt-2">3 hours ago · Documents</p></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex gap-4">
+        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="flex-1"><p class="font-semibold text-sm text-[#111]">New appointment booked</p><p class="text-xs text-[#555] mt-0.5">Mr. James has booked a property viewing for tomorrow at 10:00 AM.</p><p class="text-[10px] text-[#8A8A8A] mt-2">Yesterday · Appointments</p></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end shell -->
+
+<script>
+// ── PAGE NAVIGATION ─────────────────────────────────
+function showPage(name, triggerBtn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+
+  // Update nav pills
+  document.querySelectorAll('.nav-pill').forEach(b => {
+    b.classList.remove('active');
+    b.classList.add('inactive');
+  });
+  document.querySelectorAll('.nav-pill').forEach(b => {
+    if (b.textContent.trim().toLowerCase() === name) {
+      b.classList.add('active');
+      b.classList.remove('inactive');
+    }
+  });
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const shell = document.querySelector('.max-w-\\[1340px\\]');
+  if (shell) shell.scrollTop = 0;
+}
+
+// ── ANALYTICS BAR CHART (main) ──────────────────────
+const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+const salesH = [55,62,48,70,80,90,75,88,65,72,85,95];
+const rentH  = [40,45,38,55,65,72,60,70,50,58,68,80];
+const mainBars = document.getElementById('analytics-bars-main');
+const mainLbls = document.getElementById('analytics-labels-main');
+if (mainBars) {
+  months.forEach((m, i) => {
+    const isActive = i === 5;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;flex:1';
+    wrap.innerHTML = `
+      <div style="display:flex;align-items:flex-end;gap:1px;height:150px;width:100%">
+        <div style="flex:1;height:${salesH[i]}%;background:${isActive?'#111':'#DADADA'};border-radius:4px 4px 0 0;transition:height .5s"></div>
+        <div style="flex:1;height:${rentH[i]}%;background:${isActive?'#D4A96A':'#EBEBEB'};border-radius:4px 4px 0 0;transition:height .5s"></div>
+      </div>`;
+    mainBars.appendChild(wrap);
+  });
+  months.forEach(m => {
+    const span = document.createElement('div');
+    span.style.cssText = 'flex:1;text-align:center;font-size:9px;color:#8A8A8A';
+    span.textContent = m;
+    mainLbls.appendChild(span);
+  });
+}
+
+// ── MINI BAR CHART ───────────────────────────────────
+const miniEl = document.getElementById('mini-bars');
+const miniLbl = document.getElementById('mini-labels');
+if (miniEl) {
+  months.forEach((m, i) => {
+    const isActive = i === 5;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1px;flex:1';
+    wrap.innerHTML = `<div style="flex:1;width:100%;display:flex;align-items:flex-end;height:100px">
+      <div style="width:100%;height:${salesH[i]}%;background:${isActive?'#111':'#E0E0E0'};border-radius:3px 3px 0 0"></div>
+    </div>`;
+    miniEl.appendChild(wrap);
+  });
+  months.forEach(m => {
+    const s = document.createElement('div');
+    s.style.cssText = 'flex:1;text-align:center;font-size:8px;color:#8A8A8A';
+    s.textContent = m;
+    miniLbl.appendChild(s);
+  });
+}
+
+// ── LISTING PERFORMANCE BARS ─────────────────────────
+const perfBars = document.getElementById('perf-bars');
+if (perfBars) {
+  const vals = [20,35,28,60,45,80,55,70,90,65,88,72,95,60,48,75,82,55,90,78,68,88,72,65,80,90,75,95,88,100];
+  vals.forEach((v, i) => {
+    const bar = document.createElement('div');
+    bar.style.cssText = `flex:1;height:${v}%;background:${i===vals.length-1?'#D4A96A':'#111'};border-radius:2px 2px 0 0;opacity:${0.2 + v/125}`;
+    perfBars.appendChild(bar);
+  });
+}
+
+// ── CALENDAR ─────────────────────────────────────────
+const grid = document.getElementById('cal-grid');
+if (grid) {
+  const offset = 1; // June 1 2026 = Monday
+  const daysInMonth = 30;
+  const today = 10;
+  const hasApt = [10, 12, 14, 18];
+  for (let i = 0; i < offset; i++) {
+    const empty = document.createElement('div');
+    grid.appendChild(empty);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const div = document.createElement('div');
+    div.className = 'cal-day ' + (d === today ? 'cal-today' : 'text-[#111] font-medium');
+    div.textContent = d;
+    if (hasApt.includes(d) && d !== today) {
+      const dot = document.createElement('span');
+      dot.className = 'cal-apt-dot';
+      div.appendChild(dot);
+    }
+    grid.appendChild(div);
+  }
+}
+</script>
+</body>
+</html>
